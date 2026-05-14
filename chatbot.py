@@ -1,10 +1,14 @@
+import os
 from dotenv import load_dotenv
 import streamlit as st
 from langchain_groq import ChatGroq
 
-
 # load the env variables
-load_dotenv()
+load_dotenv()  # works locally with env_template.txt / .env
+
+# for Streamlit Cloud — pulls from Secrets and sets as env variable
+if "GROQ_API_KEY" in st.secrets:
+    os.environ["GROQ_API_KEY"] = st.secrets["GROQ_API_KEY"]
 
 # streamlit page setup
 st.set_page_config(
@@ -37,7 +41,7 @@ if user_prompt:
     st.session_state.chat_history.append({"role": "user", "content": user_prompt})
 
     response = llm.invoke(
-        input = [{"role": "system", "content": "You are a helpful assistant"}, *st.session_state.chat_history]
+        input=[{"role": "system", "content": "You are a helpful assistant"}, *st.session_state.chat_history]
     )
     assistant_response = response.content
     st.session_state.chat_history.append({"role": "assistant", "content": assistant_response})
